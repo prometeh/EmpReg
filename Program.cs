@@ -57,26 +57,43 @@ class Program
     }
 }
 
-public class Employee
+public class Employee : IEquatable<Employee>
 {
     private string name;
     private int salary;
+
+    // the three methods under here are from internet after googleing
+    // how to make HashSet<T> treat objects with thesame key as duplicates.
+    public bool Equals(Employee? other)
+    {
+        return other is not null && name == other.name;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is Employee other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        return name.GetHashCode();
+    }
 
     public Employee(string name, int salary)
     {
         if (name.Trim().Length > 0)
         {
-            this.Name = name;
+            this.name = name;
         }
         else
-            this.Name = "john";
+            this.name = "john";
 
         if (salary > 0 && salary < int.MaxValue)
         {
-            this.Salary = salary;
+            this.salary = salary;
         }
         else
-            this.Salary = 0;
+            this.salary = 0;
     }
 
     public int Salary
@@ -109,7 +126,7 @@ public class Staff
         HashSet<Employee> staff = new HashSet<Employee>();
         if (!File.Exists(dbPath))
         {
-            File.Create(dbPath);
+            File.Create(dbPath).Close();
 
             Console.WriteLine("Data has been created!");
         }
@@ -138,8 +155,7 @@ public class Staff
 
     public void listStaff()
     {
-        fetchStaff();
-        if (this.members.Any())
+        if (this.members.Any<Employee>())
         {
             foreach (Employee e in this.members)
             {

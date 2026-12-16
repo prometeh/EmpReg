@@ -4,28 +4,31 @@ class Program
 {
     static void Main(string[] args)
     {
-        string basePath = AppDomain.CurrentDomain.BaseDirectory;
-        string dbPath = Path.Combine(basePath, "db.txt");
-        var data = File.Open(dbPath, FileMode.OpenOrCreate);
+        var welcomeText =
+            "Welcome to Employee Registration!\nplease use --help or -h for getting more info for how to use.";
+        var helpText =
+            "use \"add <Name> <Salary>\" to register employees.\nUse \"list\" to see the registered employees.";
+        var invalidCommandText =
+            "Unknown command!\nplease use --help or -h for getting more info for how to use.";
 
-        //  TODO: make the text more persice and use a better system
         if (args.Length == 0)
         {
-            Console.WriteLine("Welcome to Employee Registration!\nplease use --help or -h for getting more info for how to use.");
+            Console.WriteLine(welcomeText);
         }
         else if (args.Length == 1)
         {
             if (args[0] == "-h" || args[0] == "--help")
             {
-                Console.WriteLine("use \"add <Name> <Salary>\" to register employees.\nuse \"list\" to see the registered employees.");
+                Console.WriteLine(helpText);
             }
             else if (args[0] == "list")
             {
-                showList(dbPath);
+                var staff = new Staff();
+                staff.listStaff();
             }
             else
             {
-                Console.WriteLine("Unknown command!\nplease use --help or -h for getting more info for how to use.");
+                Console.WriteLine(invalidCommandText);
             }
         }
         else if (args.Length == 3)
@@ -35,55 +38,134 @@ class Program
             var salary = args[2];
             int failsafe = 0;
 
-            if (add == "add" && name.Trim().Length > 1 && int.TryParse(salary, out failsafe))
+            if (add == "add" && name.Trim().Length > 0 && int.TryParse(salary, out failsafe))
             {
-                // addEmp(name, salary);
+                Employee emp = new Employee(name, int.Parse(salary));
+
+                var staff = new Staff();
+                staff.regEmp(emp);
+            }
+            else
+            {
+                Console.WriteLine(invalidCommandText);
             }
         }
-
-
-        
+        else
+        {
+            Console.WriteLine(invalidCommandText);
+        }
     }
-            private static void showList(String dbPath) {
-            string basePath = AppDomain.CurrentDomain.BaseDirectory;
-
-            var emps = File.ReadAllLines(dbPath);
-            foreach (string l in emps) {
-                Console.WriteLine(l);
-            }
-        }
-
-
-
 }
 
 public class Employee
 {
-
     private string name;
     private int salary;
 
-
-
     public Employee(string name, int salary)
     {
-
         if (name.Trim().Length > 0)
         {
-            this.name = name;
+            this.Name = name;
         }
-        else this.name = "john";
+        else
+            this.Name = "john";
 
         if (salary > 0 && salary < int.MaxValue)
         {
-            this.salary = salary;
+            this.Salary = salary;
         }
-        else this.salary = 0;
-
+        else
+            this.Salary = 0;
     }
 
-    public string Name { get => name; set => name = value; }
-    public int Salary { get => salary; set => salary = value; }
+    public int Salary
+    {
+        get => salary;
+        set => salary = value;
+    }
+    public string Name
+    {
+        get => name;
+        set => name = value;
+    }
+}
 
+public class Staff
+{
+    private string basePath;
+    private string dbPath;
+    private HashSet<Employee> members;
 
+    public Staff()
+    {
+        this.basePath = AppDomain.CurrentDomain.BaseDirectory;
+        this.dbPath = Path.Combine(basePath, "db.txt");
+        this.members = fetchStaff();
+    }
+
+    private HashSet<Employee> fetchStaff()
+    {
+        HashSet<Employee> staff = new HashSet<Employee>();
+        if (!File.Exists(dbPath))
+        {
+            File.Create(dbPath);
+
+            Console.WriteLine("Data has been created!");
+        }
+        else
+        {
+            var data = File.ReadAllLines(dbPath, System.Text.Encoding.UTF8);
+            var failSafe = 0;
+            if (data.Any())
+            {
+                foreach (string line in data)
+                {
+                    var lineData = line.Split(" ");
+                    if (lineData.Length == 2 && int.TryParse(lineData[1], out failSafe))
+                    {
+                        var member = new Employee(lineData[0], int.Parse(lineData[1]));
+                        staff.Add(member);
+                    }
+                    else
+                        Console.WriteLine("Error: corrupted data @ line " + data.IndexOf(line) + 1);
+                }
+            }
+        }
+
+        return staff;
+    }
+
+    public void listStaff()
+    {
+        fetchStaff();
+        if (this.members.Any())
+        {
+            foreach (Employee e in this.members)
+            {
+                Console.WriteLine("Name: " + e.Name + ", Salary: " + e.Salary + "$");
+            }
+        }
+        else
+        {
+            Console.WriteLine("No memebers in staff yet!");
+        }
+    }
+
+    public void regEmp(Employee emp)
+    {
+        string line = emp.Name + " " + emp.Salary + Environment.NewLine;
+
+        if (!this.members.Contains(emp))
+        {
+            File.AppendAllText(dbPath, line);
+            Console.WriteLine(
+                "Employee " + emp.Name + " with sallary of " + emp.Salary + "$ has been added!"
+            );
+        }
+        else
+        {
+            Console.WriteLine("There is already a member with this name!");
+        }
+    }
 }

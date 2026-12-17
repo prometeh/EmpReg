@@ -2,29 +2,29 @@ namespace EmpReg;
 
 public class Staff
 {
-    private string basePath;
-    private string dbPath;
-    private HashSet<Employee> members;
+    private string _basePath;
+    private string _dbPath;
+    private HashSet<Employee> _members;
 
     public Staff()
     {
-        this.basePath = AppDomain.CurrentDomain.BaseDirectory;
-        this.dbPath = Path.Combine(basePath, "db.txt");
-        this.members = fetchStaff();
+        this._basePath = AppDomain.CurrentDomain.BaseDirectory;
+        this._dbPath = Path.Combine(_basePath, "db.txt");
+        this._members = fetchStaff();
     }
 
     private HashSet<Employee> fetchStaff()
     {
         HashSet<Employee> staff = new HashSet<Employee>();
-        if (!File.Exists(dbPath))
+        if (!File.Exists(_dbPath))
         {
-            File.Create(dbPath).Close();
+            File.Create(_dbPath).Close();
 
             Console.WriteLine("Data has been created!");
         }
         else
         {
-            var data = File.ReadAllLines(dbPath, System.Text.Encoding.UTF8);
+            var data = File.ReadAllLines(_dbPath, System.Text.Encoding.UTF8);
             var failSafe = 0;
             if (data.Any())
             {
@@ -47,9 +47,9 @@ public class Staff
 
     public void listStaff()
     {
-        if (this.members.Any<Employee>())
+        if (this._members.Any<Employee>())
         {
-            foreach (Employee e in this.members)
+            foreach (Employee e in this._members)
             {
                 Console.WriteLine("Name: " + e.Name + ", Salary: " + e.Salary + "$");
             }
@@ -64,9 +64,9 @@ public class Staff
     {
         string line = emp.Name + " " + emp.Salary + Environment.NewLine;
 
-        if (!this.members.Contains(emp))
+        if (!this._members.Contains(emp))
         {
-            File.AppendAllText(dbPath, line);
+            File.AppendAllText(_dbPath, line);
             Console.WriteLine(
                 "Employee " + emp.Name + " with sallary of " + emp.Salary + "$ has been added!"
             );

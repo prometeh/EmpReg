@@ -2,18 +2,18 @@ namespace EmpReg;
 
 public class Employee : IEquatable<Employee>
 {
-    private string name;
-    private int salary;
+    private string _name;
+    private int _salary;
 
     public string Name
     {
-        get => name;
-        set => name = value;
+        get => _name;
+        set => _name = value;
     }
     public int Salary
     {
-        get => salary;
-        set => salary = value;
+        get => _salary;
+        set => _salary = value;
     }
 
     // the three methods under here are from internet after googleing
@@ -37,16 +37,16 @@ public class Employee : IEquatable<Employee>
     {
         if (name.Trim().Length > 0)
         {
-            this.name = name;
+            this._name = name;
         }
         else
-            this.name = "john";
+            this._name = "john";
 
         if (salary > 0 && salary < int.MaxValue)
         {
-            this.salary = salary;
+            this._salary = salary;
         }
         else
-            this.salary = 0;
+            this._salary = 0;
     }
 }

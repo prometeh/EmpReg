@@ -25,13 +25,13 @@ public class Staff
         else
         {
             var data = File.ReadAllLines(_dbPath, System.Text.Encoding.UTF8);
-            var failSafe = 0;
+
             if (data.Any())
             {
                 foreach (string line in data)
                 {
                     var lineData = line.Split(" ");
-                    if (lineData.Length == 2 && int.TryParse(lineData[1], out failSafe))
+                    if (lineData.Length == 2 && int.TryParse(lineData[1], out int zero))
                     {
                         var member = new Employee(lineData[0], int.Parse(lineData[1]));
                         staff.Add(member);

@@ -36,9 +36,8 @@ class Program
             var add = args[0];
             var name = args[1];
             var salary = args[2];
-            int failsafe = 0;
 
-            if (add == "add" && name.Trim().Length > 0 && int.TryParse(salary, out failsafe))
+            if (add == "add" && name.Trim().Length > 0 && int.TryParse(salary, out int zero))
             {
                 Employee emp = new Employee(name, int.Parse(salary));
 
